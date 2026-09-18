@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Meet Halfway — Trova il punto d'incontro perfetto</title>
+  <meta name="description" content="Inserisci da dove parte ognuno e trova il punto d'incontro equo, con i locali consigliati nella zona. Nessuna registrazione." />
+  <meta name="theme-color" content="#0f766e" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📍</text></svg>" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""
+        onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ───────────────── HOME / INPUT ───────────────── -->
+    <section id="screen-home" class="screen screen--active" aria-labelledby="home-title">
+      <header class="hero">
+        <p class="hero__badge">📍 Nessuna registrazione</p>
+        <h1 id="home-title" class="hero__title">Meet <span>Halfway</span></h1>
+        <p class="hero__subtitle">Dove ci vediamo? Trova il punto d'incontro giusto per tutti — e cosa c'è da fare lì.</p>
+      </header>
+
+      <main class="home__body">
+        <div id="participants" class="participants" role="list"></div>
+
+        <button id="add-participant" class="btn btn--ghost btn--add" type="button">
+          <span class="btn__plus" aria-hidden="true">+</span>
+          Aggiungi partecipante
+        </button>
+
+        <div class="home__actions">
+          <button id="find-center" class="btn btn--primary btn--lg" type="button">
+            Trova il Centro
+          </button>
+          <p id="home-error" class="form-error" role="alert" hidden></p>
+        </div>
+
+        <details class="tips">
+          <summary>Come funziona?</summary>
+          <p>Calcoliamo i tempi di viaggio reali di ognuno verso decine di punti candidati e scegliamo quello
+             <strong>più equo</strong>: nessuno viaggia molto più degli altri. Poi cerchiamo bar, caffè, ristoranti e parchi
+             proprio in quella zona. Tutto con dati OpenStreetMap, senza account e senza tracciamento.</p>
+        </details>
+      </main>
+    </section>
+
+    <!-- ───────────────── LOADING ───────────────── -->
+    <section id="screen-loading" class="screen screen--loading" aria-labelledby="loading-title" aria-live="polite">
+      <div class="loader">
+        <div class="loader__map" aria-hidden="true">
+          <div class="loader__grid"></div>
+          <div class="loader__road loader__road--h"></div>
+          <div class="loader__road loader__road--v"></div>
+          <span class="loader__pin loader__pin--1">🚗</span>
+          <span class="loader__pin loader__pin--2">🚌</span>
+          <span class="loader__pin loader__pin--3">🚶</span>
+          <div class="loader__pulse"></div>
+          <span class="loader__target">📍</span>
+        </div>
+        <h2 id="loading-title" class="loader__title">Sto cercando il centro…</h2>
+        <p id="loading-status" class="loader__status">Preparo le rotte</p>
+      </div>
+    </section>
+
+    <!-- ───────────────── RISULTATO ───────────────── -->
+    <section id="screen-result" class="screen screen--result" aria-labelledby="result-title">
+      <div class="result__mapwrap">
+        <div id="map" class="result__map"></div>
+        <button id="back-home" class="btn btn--icon result__back" type="button" aria-label="Torna indietro">←</button>
+      </div>
+
+      <div class="result__sheet">
+        <div class="sheet__handle" aria-hidden="true"></div>
+
+        <div class="meetcard">
+          <p class="meetcard__eyebrow">Punto d'incontro</p>
+          <h2 id="result-title" class="meetcard__title">—</h2>
+          <p id="result-address" class="meetcard__address"></p>
+          <ul id="result-times" class="times" aria-label="Tempi di viaggio stimati"></ul>
+          <p id="result-fairness" class="meetcard__fairness"></p>
+          <div class="meetcard__actions">
+            <button id="share-point" class="btn btn--whatsapp" type="button">
+              <span aria-hidden="true">💬</span> Condividi su WhatsApp
+            </button>
+            <a id="open-maps" class="btn btn--ghost btn--sm" href="#" target="_blank" rel="noopener">Apri nelle mappe</a>
+          </div>
+        </div>
+
+        <h3 class="places__title">Dove incontrarsi qui vicino</h3>
+        <div id="places" class="places"></div>
+        <p id="places-empty" class="places__empty" hidden>
+          Nessun locale trovato entro pochi minuti a piedi. Il punto d'incontro resta valido: prova ad allargare la ricerca.
+        </p>
+
+        <footer class="credits">
+          Mappa e dati © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+          routing <a href="https://project-osrm.org/" target="_blank" rel="noopener">OSRM</a>. I tempi sono stime.
+        </footer>
+      </div>
+    </section>
+  </div>
+
+  <template id="tpl-participant">
+    <div class="participant" role="listitem">
+      <div class="participant__head">
+        <span class="participant__avatar" data-avatar></span>
+        <input class="participant__name" data-name type="text" maxlength="20" placeholder="Nome" aria-label="Nome partecipante" />
+        <button class="participant__remove" data-remove type="button" aria-label="Rimuovi partecipante">✕</button>
+      </div>
+
+      <div class="field">
+        <input class="field__input" data-address type="text" autocomplete="off" spellcheck="false"
+               placeholder="Da dove parte? Via, città…" aria-label="Indirizzo di partenza" />
+        <button class="field__geo" data-locate type="button" aria-label="Usa la mia posizione">◎</button>
+        <ul class="suggestions" data-suggestions hidden role="listbox"></ul>
+      </div>
+
+      <div class="modes" role="radiogroup" aria-label="Mezzo di trasporto">
+        <button class="mode" data-mode="car" type="button" role="radio" aria-checked="true" title="Auto">🚗<span>Auto</span></button>
+        <button class="mode" data-mode="transit" type="button" role="radio" aria-checked="false" title="Mezzi pubblici">🚌<span>Mezzi</span></button>
+        <button class="mode" data-mode="foot" type="button" role="radio" aria-checked="false" title="A piedi">🚶<span>A piedi</span></button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Leaflet dalla CDN, con un mirror di riserva se la prima non risponde. -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""
+          onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';document.head.appendChild(s);"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

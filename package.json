@@ -1,0 +1,16 @@
+{
+  "name": "meet-halfway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Trova il punto d'incontro equo per un gruppo e i locali della zona. Web app statica, senza registrazione e senza API a pagamento.",
+  "scripts": {
+    "start": "npx --yes http-server -p 8080 -c-1 .",
+    "test": "node tests/routing.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
+  }
+}

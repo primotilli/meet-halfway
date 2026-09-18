@@ -1,0 +1,13 @@
+{
+  "name": "Meet Halfway — Punto d'incontro",
+  "short_name": "Meet Halfway",
+  "description": "Trova il punto d'incontro equo per il tuo gruppo e i locali della zona. Senza registrazione.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6faf9",
+  "theme_color": "#0f766e",
+  "lang": "it",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
