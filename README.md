@@ -113,16 +113,23 @@ servizi di terze parti, e gira senza rete.
 
 Il sito è fatto di soli file statici: si pubblica così com'è, senza build.
 
-**Con GitHub Pages, in due clic** — in *Settings → Pages*, scegli
-*Deploy from a branch*, ramo `main`, cartella `/ (root)`. Il sito compare su
-`https://<utente>.github.io/meet-halfway/`. Il file `.nojekyll` nella radice
-evita che Pages passi i file per Jekyll.
+**La prima attivazione è manuale, una volta sola.** Nessun workflow può farla
+al posto tuo: il token di GitHub Actions non ha il diritto di creare il sito
+Pages (`configure-pages` risponde *Resource not accessible by integration*).
+Si fa in *Settings → Pages*, scegliendo una delle due sorgenti:
 
-**Oppure in automatico** — il workflow `.github/workflows/pages.yml` fa la
-stessa cosa a ogni push su `main`: esegue prima il test dell'algoritmo, poi
-pubblica solo i file che servono a runtime (`index.html`, `css/`, `js/`,
-`assets/`, `manifest.webmanifest`), lasciando fuori test, screenshot e file di
-progetto.
+- **Source: GitHub Actions** — da lì in poi ci pensa
+  `.github/workflows/pages.yml`: a ogni push su `main` esegue il test
+  dell'algoritmo e pubblica solo i file che servono a runtime (`index.html`,
+  `css/`, `js/`, `assets/`, `manifest.webmanifest`), lasciando fuori test,
+  screenshot e file di progetto. Finché Pages non è attivo il workflow non
+  fallisce: si ferma con un avviso.
+- **Source: Deploy from a branch**, ramo `main`, cartella `/ (root)` —
+  pubblica l'intero repository senza passare dal workflow, che a quel punto è
+  superfluo e conviene rimuovere. Il file `.nojekyll` nella radice evita che
+  Pages passi i file per Jekyll.
+
+In entrambi i casi il sito esce su `https://<utente>.github.io/meet-halfway/`.
 
 Due cose da sapere prima di pubblicare:
 

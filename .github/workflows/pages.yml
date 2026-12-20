@@ -19,6 +19,9 @@ jobs:
   build:
     name: Test e preparazione del sito
     runs-on: ubuntu-latest
+    outputs:
+      # 'true' solo se Pages risulta attivo: il deploy si aggancia a questo.
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,18 +35,28 @@ jobs:
           cp -r css js assets _site/
 
       - name: Configura Pages
+        id: pages
+        # Se Pages non è attivo il workflow non deve diventare rosso: il token
+        # di Actions non ha il diritto di crearlo, serve un passaggio manuale.
+        continue-on-error: true
         uses: actions/configure-pages@v5
         with:
-          # Attiva Pages sul repository se non è ancora attivo.
           enablement: true
 
+      - name: Pages non ancora attivo
+        if: steps.pages.outcome == 'failure'
+        run: |
+          echo "::warning title=Pages non attivo::Attivalo una volta in Settings -> Pages (Source: GitHub Actions), poi rilancia questo workflow. Il sito e' gia' pronto e testato."
+
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outcome == 'success'
         with:
           path: _site
 
   deploy:
     name: Pubblicazione
     needs: build
+    if: needs.build.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
