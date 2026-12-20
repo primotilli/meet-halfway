@@ -1,14 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Meet Halfway">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Meet Halfway">
+  <title>Meet Halfway</title>
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="sfondo" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f766e"/>
       <stop offset="1" stop-color="#2dd4bf"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <circle cx="140" cy="330" r="34" fill="#ffffff" opacity=".85"/>
-  <circle cx="372" cy="330" r="34" fill="#ffffff" opacity=".85"/>
-  <path d="M140 330 H372" stroke="#ffffff" stroke-width="12" stroke-dasharray="18 20" opacity=".6"/>
-  <path d="M256 108c-52 0-94 42-94 94 0 70 94 158 94 158s94-88 94-158c0-52-42-94-94-94z" fill="#f59e0b"/>
-  <circle cx="256" cy="202" r="36" fill="#ffffff"/>
+
+  <rect width="512" height="512" rx="112" fill="url(#sfondo)"/>
+
+  <g transform="translate(0 20)">
+  <!-- Il tragitto fra due persone: i puntini sono le partenze. -->
+  <path d="M136 338 H376" stroke="#ffffff" stroke-width="14" stroke-linecap="round"
+        stroke-dasharray="2 34" opacity=".55"/>
+  <circle cx="136" cy="338" r="36" fill="#ffffff" opacity=".9"/>
+  <circle cx="376" cy="338" r="36" fill="#ffffff" opacity=".9"/>
+
+  <!-- Il punto d'incontro, esattamente a metà. -->
+  <path d="M256 96c-54 0-98 44-98 98 0 73 98 174 98 174s98-101 98-174c0-54-44-98-98-98z" fill="#f59e0b"/>
+  <circle cx="256" cy="196" r="38" fill="#ffffff"/>
+  </g>
 </svg>
