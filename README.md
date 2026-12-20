@@ -109,6 +109,34 @@ SHOT=1 node tests/e2e.mjs   # salva gli screenshot in screenshots/
 Il test end-to-end simula Leaflet, Nominatim, OSRM e Overpass: verifica l'app, non i
 servizi di terze parti, e gira senza rete.
 
+## Pubblicazione
+
+Il sito è fatto di soli file statici: si pubblica così com'è, senza build.
+
+**Con GitHub Pages, in due clic** — in *Settings → Pages*, scegli
+*Deploy from a branch*, ramo `main`, cartella `/ (root)`. Il sito compare su
+`https://<utente>.github.io/meet-halfway/`. Il file `.nojekyll` nella radice
+evita che Pages passi i file per Jekyll.
+
+**Oppure in automatico** — il workflow `.github/workflows/pages.yml` fa la
+stessa cosa a ogni push su `main`: esegue prima il test dell'algoritmo, poi
+pubblica solo i file che servono a runtime (`index.html`, `css/`, `js/`,
+`assets/`, `manifest.webmanifest`), lasciando fuori test, screenshot e file di
+progetto.
+
+Due cose da sapere prima di pubblicare:
+
+- **Pages su un repository privato richiede un piano a pagamento** (GitHub Pro
+  o superiore). Con un account gratuito il repository va reso pubblico.
+- **Il sito pubblicato è raggiungibile da chiunque**, anche se il repository
+  resta privato: i siti Pages ad accesso riservato esistono solo su Enterprise
+  Cloud. Ed essendo un'app che gira nel browser, il suo JavaScript è comunque
+  leggibile da chi apre la pagina. Non ci sono chiavi o segreti nel codice,
+  quindi non c'è nulla da esporre, ma vale la pena saperlo.
+
+Va bene lo stesso qualunque hosting statico (Netlify, Cloudflare Pages, un
+server proprio): basta servire la radice del repository.
+
 ## Limiti noti e prossimi passi
 
 - I tempi di mezzi pubblici e a piedi sono stime: il passo successivo è un'istanza
