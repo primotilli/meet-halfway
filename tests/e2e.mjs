@@ -65,7 +65,11 @@ const mkSearch = (q) => {
 };
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 414, height: 900 } });
+// serviceWorkers 'block': questo test verifica l'interfaccia con i servizi
+// simulati, e un service worker che risponde dalla cache lo renderebbe ballerino.
+// L'offline ha un test suo: tests/offline.mjs.
+const context = await browser.newContext({ viewport: { width: 414, height: 900 }, serviceWorkers: 'block' });
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });

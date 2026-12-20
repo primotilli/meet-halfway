@@ -483,3 +483,16 @@ if (!restore()) {
   addParticipant();
   addParticipant();
 }
+
+/* ───────────────── Installazione come app ───────────────── */
+
+// Il service worker rende l'app installabile e la fa partire senza rete.
+// 'sw.js' senza barra iniziale: si risolve sul percorso del sito, che su
+// GitHub Pages è una sottocartella.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      console.warn('Service worker non registrato:', err.message);
+    });
+  });
+}

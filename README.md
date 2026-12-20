@@ -39,6 +39,23 @@ python3 -m http.server 8080
 Per pubblicarla basta caricare la cartella su GitHub Pages, Netlify, Cloudflare Pages
 o qualunque hosting statico: non c'è niente da compilare.
 
+## Installarla sul telefono
+
+È una PWA: si installa dalla pagina, non dagli store.
+
+- **iPhone / iPad**: apri il sito **in Safari** → *Condividi* → **Aggiungi a Home**.
+- **Android**: Chrome → menu **⋮** → **Installa app**.
+- **Desktop**: icona di installazione nella barra degli indirizzi di Chrome o Edge.
+
+Una volta installata parte a schermo intero e **si apre anche senza rete**: il
+service worker tiene in cache il guscio dell'app, quindi rivedi la schermata di
+partenza con i partecipanti già salvati. Ricerca indirizzi, calcolo del punto e
+locali hanno comunque bisogno di internet — sono servizi esterni.
+
+Se cambi qualcosa e l'app installata mostra ancora la versione vecchia: il
+service worker si aggiorna alla riapertura successiva, perché ogni deploy
+rinomina la cache col commit pubblicato.
+
 ## Come sceglie il punto
 
 Il baricentro geografico è la risposta sbagliata: chi è a piedi o lontano dai mezzi
@@ -94,15 +111,20 @@ js/places.js               Overpass: locali vicini, ordinati e alternati per cat
 js/map.js                  Leaflet: segnaposto, collegamenti, inquadratura
 js/share.js                messaggio pronto e apertura di WhatsApp / condivisione nativa
 js/app.js                  stato, interfaccia, flusso delle tre schermate
+sw.js                      service worker: avvio senza rete, app installabile
+manifest.webmanifest       nome, colori e icone dell'app installata
 tests/routing.test.mjs     algoritmo del punto d'incontro (senza browser)
 tests/e2e.mjs              flusso completo in Chromium, con i servizi simulati
+tests/offline.mjs          avvio senza rete con il service worker attivo
 ```
 
 ## Test
 
 ```bash
-npm test          # algoritmo: equità, area, fallback offline
-npm run test:e2e  # flusso a 3 schermate in Chromium (richiede: npx playwright install chromium)
+npm test             # algoritmo: equità, area, fallback offline
+npm run test:e2e     # flusso a 3 schermate in Chromium (richiede: npx playwright install chromium)
+npm run test:offline # il service worker fa partire l'app con la rete staccata
+npm run test:all     # tutti e tre
 SHOT=1 node tests/e2e.mjs   # salva gli screenshot in screenshots/
 ```
 

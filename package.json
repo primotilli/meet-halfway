@@ -8,7 +8,8 @@
     "start": "npx --yes http-server -p 8080 -c-1 .",
     "test": "node tests/routing.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e && npm run test:offline",
+    "test:offline": "node tests/offline.mjs"
   },
   "devDependencies": {
     "playwright": "^1.56.0"
